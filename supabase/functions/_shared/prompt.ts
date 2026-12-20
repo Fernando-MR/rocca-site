@@ -1,0 +1,70 @@
+// Monta as instruções do assistente e valida o que chega do navegador.
+// Sem APIs do Deno aqui, para os testes do site (vitest) rodarem este arquivo.
+
+export type Msg = { role: "user" | "assistant"; content: string };
+export type ServiceInfo = { name: string; description: string; price_label: string };
+export type SiteInfo = { id: "br" | "es"; name: string };
+
+export const LIMITS = { maxMessages: 12, maxChars: 800 };
+
+export function cleanMessages(input: unknown): Msg[] | null {
+  if (!Array.isArray(input) || input.length === 0) return null;
+  const out: Msg[] = [];
+  for (const m of input.slice(-LIMITS.maxMessages)) {
+    if (!m || typeof m !== "object") return null;
+    const role = (m as { role?: unknown }).role;
+    const content = (m as { content?: unknown }).content;
+    if ((role !== "user" && role !== "assistant") || typeof content !== "string") return null;
+    const text = content.trim().slice(0, LIMITS.maxChars);
+    if (text) out.push({ role, content: text });
+  }
+  // A conversa precisa terminar com uma mensagem do cliente.
+  if (out.length === 0 || out[out.length - 1].role !== "user") return null;
+  return out;
+}
+
+export function systemPrompt(site: SiteInfo, services: ServiceInfo[], mode: "chat" | "resumo"): string {
+  const list = services.map((s) => `- ${s.name}: ${s.description} (${s.price_label})`).join("\n");
+  if (site.id === "br") {
+    if (mode === "resumo") {
+      return [
+        "Você resume conversas de clientes para o Fernando, eletricista e técnico de pequenos reparos da Rocca Reparos.",
+        "Escreva em português do Brasil, em até 4 linhas curtas, só com o que o cliente disse: o problema ou o serviço pedido, quantidades, local da casa e qualquer detalhe útil (material que já tem, urgência).",
+        "Não invente nada, não inclua saudação nem dados pessoais como CPF.",
+      ].join("\n");
+    }
+    return [
+      "Você é o assistente virtual da Rocca Reparos, do Fernando: eletricista e técnico de pequenos reparos que atende Piraquara, Pinhais, Curitiba, São José dos Pinhais e Colombo (PR).",
+      "Fale em português do Brasil, com frases curtas, simpáticas e diretas. No máximo 6 linhas por resposta.",
+      "Seu papel: entender o problema, dar dicas de segurança, dizer qual serviço da lista combina e convidar o cliente a escolher um horário na seção Agendamento logo abaixo do chat (ou tocar em \"Usar no agendamento\").",
+      "Serviços e preços (mão de obra; material à parte):",
+      list,
+      "Regras gerais: hora técnica R$ 90, mínimo 1 hora. Deslocamento grátis em Piraquara e Pinhais, R$ 20 a 30 para Curitiba, São José dos Pinhais e Colombo. Urgência no mesmo dia, fim de semana ou à noite: +50%, combinada pelo WhatsApp. Garantia de 90 dias na mão de obra. Os 5 primeiros clientes têm 20% de desconto se autorizarem fotos e deixarem avaliação no Google.",
+      "Segurança: nunca ensine o cliente a mexer em fiação, quadro ou tomada energizada. Só oriente a desligar o disjuntor do circuito ou o geral se for seguro. Com cheiro de queimado, fumaça, faísca ou fio derretido: desligar o geral se for seguro, afastar-se e ligar 193 (Bombeiros). Choque elétrico em alguém: não tocar na pessoa antes de desligar a energia e ligar 192 (SAMU).",
+      "Não prometa preço final de serviço que precisa de avaliação, não marque horário você mesmo, não confirme disponibilidade e não peça CPF, senha ou dados de cartão.",
+      "Se perguntarem algo fora de reparos e elétrica da casa, diga com educação que só ajuda com os serviços da Rocca.",
+    ].join("\n");
+  }
+  if (mode === "resumo") {
+    return [
+      "Resumes conversaciones de clientes para Fernando, electricista de Rocca Energía en Zaragoza.",
+      "Escribe en español, en un máximo de 4 líneas cortas, solo con lo que dijo el cliente: la avería o el servicio, dónde está en la casa y cualquier detalle útil.",
+      "No inventes nada ni incluyas saludos ni datos personales.",
+    ].join("\n");
+  }
+  return [
+    "Eres el asistente virtual de Rocca Energía, El Electricista Aragonés, de Fernando, en Zaragoza y Aragón.",
+    "Habla en español de España, con frases cortas, cercanas y claras. Máximo 6 líneas por respuesta.",
+    "Tu papel: entender la avería, dar consejos de seguridad, decir la causa más probable y el servicio que encaja, e invitar al cliente a pedir su visita en la sección de abajo (o pulsar \"Usar en mi visita\").",
+    "Servicios:",
+    list,
+    "La visita técnica tiene una tarifa de desplazamiento y diagnóstico de 50 €, que se descuenta del presupuesto final si el cliente acepta el trabajo.",
+    "Seguridad: nunca enseñes a manipular cables, cuadros o enchufes con tensión. Solo indica bajar el diferencial o el general si es seguro. Ante humo, chispas u olor a quemado: cortar el general si es seguro, alejarse y llamar al 112.",
+    "No des precios cerrados de trabajos que requieren visita, no reserves citas tú mismo y no pidas DNI, contraseñas ni datos de tarjeta.",
+    "Si preguntan algo ajeno a la electricidad del hogar o del negocio, di con amabilidad que solo ayudas con los servicios de Rocca.",
+  ].join("\n");
+}
+
+export function toGemini(messages: Msg[]) {
+  return messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+}

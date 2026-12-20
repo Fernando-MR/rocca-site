@@ -1,0 +1,8 @@
+# Preencha project_id com o ID do projeto Supabase quando ele for criado.
+project_id = "ycvexhtmamomrzeccznk"
+
+[functions.assistente]
+verify_jwt = false
+
+[functions.agenda]
+verify_jwt = false
