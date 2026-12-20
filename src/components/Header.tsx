@@ -13,11 +13,11 @@ export function Header() {
           {T.brand.first} <span className="text-laranja">{T.brand.second}</span>
         </Link>
         <nav className="hidden gap-6 text-sm text-white/85 md:flex" aria-label="Menu">
-          <a href="/#servicos" className="hover:text-white">{T.nav.services}</a>
-          <a href="/#assistente" className="hover:text-white">{T.nav.assistant}</a>
-          <a href="/#agendar" className="hover:text-white">{T.nav.book}</a>
+          <a href="#servicos" className="hover:text-white">{T.nav.services}</a>
+          <a href="#assistente" className="hover:text-white">{T.nav.assistant}</a>
+          <a href="#agendar" className="hover:text-white">{T.nav.book}</a>
         </nav>
-        <a href="/#agendar" className="btn-primary px-4 py-2 text-sm">{T.nav.book}</a>
+        <a href="#agendar" className="btn-primary px-4 py-2 text-sm">{T.nav.book}</a>
       </div>
     </header>
   );
