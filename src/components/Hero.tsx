@@ -29,8 +29,11 @@ export function Hero() {
         <div className="relative mx-auto w-full max-w-sm">
           <div className="aspect-square overflow-hidden rounded-3xl border-2 border-laranja/60 bg-marinho-2 shadow-[0_0_60px_rgba(245,158,11,0.25)]">
             {photoOk ? (
-              // Coloque a sua foto em public/fernando.jpg. Sem ela, aparece o símbolo da marca.
-              <img src={`${import.meta.env.BASE_URL}fernando.jpg`} alt={`${T.owner}, ${T.brand.first}`} className="size-full object-cover" onError={() => setPhotoOk(false)} />
+              // Foto em public/fernando.webp (e .jpg de reserva). Sem ela, aparece o símbolo da marca.
+              <picture>
+                <source srcSet={`${import.meta.env.BASE_URL}fernando.webp`} type="image/webp" />
+                <img src={`${import.meta.env.BASE_URL}fernando.jpg`} alt={`${T.owner}, ${T.brand.first}`} width={800} height={800} fetchPriority="high" className="size-full object-cover" onError={() => setPhotoOk(false)} />
+              </picture>
             ) : (
               <div className="grid size-full place-items-center">
                 <Bolt className="size-32 text-laranja" />

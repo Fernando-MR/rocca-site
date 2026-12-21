@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Services } from "@/components/Services";
 import { Assistant } from "@/components/Assistant";
+import { Gallery } from "@/components/Gallery";
 import { Booking } from "@/components/Booking";
 import { Footer } from "@/components/Footer";
 
@@ -38,6 +39,7 @@ export function Home() {
       <main id="main-content">
         <Hero />
         <Services services={services} onPick={pick} />
+        <Gallery />
         <Assistant onSummary={setPrefill} />
         <Booking site={site} services={services} serviceId={serviceId} onServiceChange={setServiceId} prefill={prefill} />
       </main>

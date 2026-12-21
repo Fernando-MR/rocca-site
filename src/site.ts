@@ -13,6 +13,7 @@ export type SiteText = {
   hero: { title: string; highlight: string; subtitle: string; ctaBook: string; ctaChat: string; badges: string[]; photoCaption: string };
   nav: { services: string; assistant: string; book: string };
   servicesSection: { eyebrow: string; title: string; intro: string };
+  gallery: { eyebrow: string; title: string; intro: string; aboutTitle: string; about: string; items: { file: string; caption: string }[] };
   priceTable?: { title: string; rows: [string, string][]; notes: string[] };
   offer?: string;
   assistant: {
@@ -95,6 +96,23 @@ const br: SiteText = {
     eyebrow: "Serviços",
     title: "O que eu faço na sua casa",
     intro: "Escolha um serviço para ver os horários livres. Nos serviços maiores, você agenda uma visita de orçamento sem custo. Material à parte: você compra, ou eu compro e cobro pela nota da loja.",
+  },
+  gallery: {
+    eyebrow: "Trabalhos",
+    title: "Alguns serviços que eu fiz",
+    intro: "Elétrica, painéis solares e iluminação, do jeito que ficou na casa do cliente.",
+    aboutTitle: "Quem vai na sua casa",
+    about: "Sou o Fernando, da Rocca. Quem agenda pelo site fala comigo e é atendido por mim, com hora marcada e preço combinado antes.",
+    items: [
+      { file: "paineis-solares-1", caption: "Painéis solares no telhado" },
+      { file: "inversor-solar", caption: "Inversor solar com proteção e eletrodutos" },
+      { file: "quadro-disjuntores", caption: "Disjuntores no quadro" },
+      { file: "iluminacao-jardim", caption: "Iluminação de muro e jardim" },
+      { file: "paineis-solares-2", caption: "Sistema solar em telhado cerâmico" },
+      { file: "arandelas-fachada", caption: "Arandelas na área externa" },
+      { file: "torneira-eletrica", caption: "Torneira elétrica instalada" },
+      { file: "tomada-industrial", caption: "Tomada industrial" },
+    ],
   },
   priceTable: {
     title: "Tabela de mão de obra",
@@ -228,6 +246,23 @@ const es: SiteText = {
     eyebrow: "Servicios",
     title: "Lo que hacemos por tu casa o negocio",
     intro: "Elige un servicio para ver los huecos libres.",
+  },
+  gallery: {
+    eyebrow: "Trabajos",
+    title: "Algunos trabajos hechos",
+    intro: "Electricidad, placas solares e iluminación, tal como quedaron en casa del cliente.",
+    aboutTitle: "Quién va a tu casa",
+    about: "Soy Fernando, de Rocca. Quien pide visita por la web habla conmigo y le atiendo yo.",
+    items: [
+      { file: "paineis-solares-1", caption: "Placas solares en tejado" },
+      { file: "inversor-solar", caption: "Inversor solar con protecciones" },
+      { file: "quadro-disjuntores", caption: "Magnetotérmicos en el cuadro" },
+      { file: "iluminacao-jardim", caption: "Iluminación de muro y jardín" },
+      { file: "paineis-solares-2", caption: "Instalación solar en tejado" },
+      { file: "arandelas-fachada", caption: "Apliques de exterior" },
+      { file: "torneira-eletrica", caption: "Grifo eléctrico instalado" },
+      { file: "tomada-industrial", caption: "Toma industrial" },
+    ],
   },
   assistant: {
     eyebrow: "Asistente de averías",
