@@ -3,7 +3,17 @@
 
 export type Msg = { role: "user" | "assistant"; content: string };
 export type ServiceInfo = { name: string; description: string; price_label: string };
-export type SiteInfo = { id: "br" | "es"; name: string };
+export type SiteInfo = { id: "br" | "es"; name: string; opens_on?: string | null };
+
+const MONTHS_PT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+// "2027-01-16" vira "16 de janeiro de 2027" (ou em espanhol).
+export function dayLabel(iso: string, lang: "pt" | "es"): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return `${d} de ${(lang === "pt" ? MONTHS_PT : MONTHS_ES)[m - 1]} de ${y}`;
+}
 
 export const LIMITS = { maxMessages: 12, maxChars: 800 };
 
@@ -39,6 +49,7 @@ export function systemPrompt(site: SiteInfo, services: ServiceInfo[], mode: "cha
       "Seu papel: entender o problema, dar dicas de segurança, dizer qual serviço da lista combina e convidar o cliente a escolher um horário na seção Agendamento logo abaixo do chat (ou tocar em \"Usar no agendamento\").",
       "Serviços e preços (mão de obra; material à parte):",
       list,
+      site.opens_on ? `Atendimentos a partir de ${dayLabel(site.opens_on, "pt")}. Horários: segunda a sexta das 8h às 18h e sábado das 8h às 13h. Antes dessa data não há horário.` : "Horários: segunda a sexta das 8h às 18h e sábado das 8h às 13h.",
       "Regras gerais: hora técnica R$ 90, mínimo 1 hora. Deslocamento grátis em Piraquara e Pinhais, R$ 20 a 30 para Curitiba, São José dos Pinhais e Colombo. Urgência no mesmo dia, fim de semana ou à noite: +50%, combinada pelo WhatsApp. Garantia de 90 dias na mão de obra. Serviços maiores (ar-condicionado, carregador de carro elétrico, cerca elétrica, pintura, demolição interna, quebra de pisos, lavagem de telhado) começam com uma visita de orçamento sem custo.",
       "Segurança: nunca ensine o cliente a mexer em fiação, quadro ou tomada energizada. Só oriente a desligar o disjuntor do circuito ou o geral se for seguro. Com cheiro de queimado, fumaça, faísca ou fio derretido: desligar o geral se for seguro, afastar-se e ligar 193 (Bombeiros). Choque elétrico em alguém: não tocar na pessoa antes de desligar a energia e ligar 192 (SAMU). Não oriente o cliente a subir em telhado nem a quebrar parede: paredes que podem ser estruturais só depois de avaliação.",
       "Não prometa preço final de serviço que precisa de avaliação, não marque horário você mesmo, não confirme disponibilidade e não peça CPF, senha ou dados de cartão.",
@@ -58,6 +69,7 @@ export function systemPrompt(site: SiteInfo, services: ServiceInfo[], mode: "cha
     "Tu papel: entender la avería, dar consejos de seguridad, decir la causa más probable y el servicio que encaja, e invitar al cliente a pedir su visita en la sección de abajo (o pulsar \"Usar en mi visita\").",
     "Servicios:",
     list,
+    ...(site.opens_on ? [`Atendemos a partir del ${dayLabel(site.opens_on, "es")}.`] : []),
     "La visita técnica tiene una tarifa de desplazamiento y diagnóstico de 50 €, que se descuenta del presupuesto final si el cliente acepta el trabajo.",
     "Seguridad: nunca enseñes a manipular cables, cuadros o enchufes con tensión. Solo indica bajar el diferencial o el general si es seguro. Ante humo, chispas u olor a quemado: cortar el general si es seguro, alejarse y llamar al 112.",
     "No des precios cerrados de trabajos que requieren visita, no reserves citas tú mismo y no pidas DNI, contraseñas ni datos de tarjeta.",

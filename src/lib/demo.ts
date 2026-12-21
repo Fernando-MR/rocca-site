@@ -67,7 +67,7 @@ export const demoClient = {
   rpc: async (fn: string, args: Record<string, string>) => {
     await new Promise((r) => setTimeout(r, 250));
     if (fn === "site_public")
-      return { data: { id: SITE_ID, name: SITE_ID === "es" ? "Rocca Energía" : "Rocca Reparos", timezone: tz, opens_on: SITE_ID === "br" ? "2027-01-18" : null, whatsapp: null, accepting: true, max_days_ahead: 60 }, error: null };
+      return { data: { id: SITE_ID, name: SITE_ID === "es" ? "Rocca Energía" : "Rocca Reparos", timezone: tz, opens_on: SITE_ID === "br" ? "2027-01-16" : null, whatsapp: null, accepting: true, max_days_ahead: 60 }, error: null };
     if (fn === "available_slots") return { data: slots(args.p_service, args.p_from, args.p_to), error: null };
     if (fn === "book_slot") {
       const svc = services.find((s) => s.id === args.p_service)!;

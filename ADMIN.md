@@ -1,6 +1,6 @@
 # Rocca: site de pedidos e agenda
 
-Um código, dois sites: `VITE_SITE=br` (Rocca Reparos, Piraquara e região, abre em 18/01/2027) e `VITE_SITE=es` (Rocca Energía, Zaragoza, pronto mas fechado).
+Um código, dois sites: `VITE_SITE=br` (Rocca Reparos, Piraquara e região, abre em 16/01/2027) e `VITE_SITE=es` (Rocca Energía, Zaragoza, pronto mas fechado).
 Um banco só no Supabase, separado pela coluna `site_id`.
 
 ## O que tem

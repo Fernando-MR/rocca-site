@@ -3,7 +3,7 @@
 // e o site mostra que o assistente está fora do ar.
 // Não registra o conteúdo das conversas nos logs.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { cleanMessages, plainText, systemPrompt, toGemini, type ServiceInfo } from "../_shared/prompt.ts";
+import { cleanMessages, plainText, systemPrompt, toGemini, type ServiceInfo, type SiteInfo } from "../_shared/prompt.ts";
 
 const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 const PER_VISITOR_PER_DAY = 40;
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
   if (okVisitor !== true || okTotal !== true) return json({ error: "limite" }, 429);
 
   const [{ data: site }, { data: services }] = await Promise.all([
-    db.from("sites").select("id, name").eq("id", siteId).single(),
+    db.from("sites").select("id, name, opens_on").eq("id", siteId).single(),
     db.from("services").select("name, description, price_label").eq("site_id", siteId).eq("active", true).order("sort"),
   ]);
   if (!site) return json({ error: "site" }, 400);
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt(site as { id: "br" | "es"; name: string }, (services ?? []) as ServiceInfo[], mode) }] },
+      systemInstruction: { parts: [{ text: systemPrompt(site as SiteInfo, (services ?? []) as ServiceInfo[], mode) }] },
       contents: toGemini(messages),
       generationConfig: { temperature: mode === "resumo" ? 0.1 : 0.4, maxOutputTokens: mode === "resumo" ? 220 : 450 },
     }),

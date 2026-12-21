@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanMessages, plainText, systemPrompt, toGemini } from "../../supabase/functions/_shared/prompt";
+import { cleanMessages, dayLabel, plainText, systemPrompt, toGemini } from "../../supabase/functions/_shared/prompt";
 
 describe("assistente: validação", () => {
   it("aceita conversa que termina com o cliente e corta textos longos", () => {
@@ -44,5 +44,14 @@ describe("plainText", () => {
     );
     expect(plainText("Desligue o *disjuntor* antes.")).toBe("Desligue o disjuntor antes.");
     expect(plainText("Custa R$ 20 * 3 placas")).toBe("Custa R$ 20 * 3 placas");
+  });
+});
+
+describe("data de abertura no assistente", () => {
+  it("diz a partir de quando atende", () => {
+    expect(dayLabel("2027-01-16", "pt")).toBe("16 de janeiro de 2027");
+    const p = systemPrompt({ id: "br", name: "Rocca Reparos", opens_on: "2027-01-16" }, [], "chat");
+    expect(p).toContain("a partir de 16 de janeiro de 2027");
+    expect(p).toContain("sábado das 8h às 13h");
   });
 });
