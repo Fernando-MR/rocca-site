@@ -3,9 +3,9 @@
 // e o site mostra que o assistente está fora do ar.
 // Não registra o conteúdo das conversas nos logs.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { cleanMessages, systemPrompt, toGemini, type ServiceInfo } from "../_shared/prompt.ts";
+import { cleanMessages, plainText, systemPrompt, toGemini, type ServiceInfo } from "../_shared/prompt.ts";
 
-const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-2.5-flash-lite";
+const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 const PER_VISITOR_PER_DAY = 40;
 const TOTAL_PER_DAY = 800;
 
@@ -72,10 +72,9 @@ Deno.serve(async (req) => {
     return json({ error: res.status === 429 ? "limite" : "ia" }, res.status === 429 ? 429 : 502);
   }
   const out = await res.json();
-  const text: string = (out?.candidates?.[0]?.content?.parts ?? [])
-    .map((p: { text?: string }) => p.text ?? "")
-    .join("")
-    .trim();
+  const text = plainText(
+    (out?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join(""),
+  );
   if (!text) return json({ error: "vazio" }, 502);
   return json(mode === "resumo" ? { summary: text.slice(0, 1400) } : { reply: text.slice(0, 2000) });
 });

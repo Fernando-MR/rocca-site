@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanMessages, systemPrompt, toGemini } from "../../supabase/functions/_shared/prompt";
+import { cleanMessages, plainText, systemPrompt, toGemini } from "../../supabase/functions/_shared/prompt";
 
 describe("assistente: validação", () => {
   it("aceita conversa que termina com o cliente e corta textos longos", () => {
@@ -34,5 +34,15 @@ describe("assistente: instruções", () => {
     expect(p).toContain("español");
     expect(p).toContain("50 €");
     expect(p).toContain("112");
+  });
+});
+
+describe("plainText", () => {
+  it("tira negrito e itálico em markdown", () => {
+    expect(plainText("Para sua segurança, **não mexa na fiação** e veja a seção __Agendamento__.")).toBe(
+      "Para sua segurança, não mexa na fiação e veja a seção Agendamento.",
+    );
+    expect(plainText("Desligue o *disjuntor* antes.")).toBe("Desligue o disjuntor antes.");
+    expect(plainText("Custa R$ 20 * 3 placas")).toBe("Custa R$ 20 * 3 placas");
   });
 });

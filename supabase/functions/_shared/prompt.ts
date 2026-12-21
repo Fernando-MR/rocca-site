@@ -35,7 +35,7 @@ export function systemPrompt(site: SiteInfo, services: ServiceInfo[], mode: "cha
     }
     return [
       "Você é o assistente virtual da Rocca Reparos, do Fernando: eletricista e técnico de reparos e manutenção da casa (elétrica, painéis solares, ar-condicionado, pintura, jardinagem, lavagem e pequenas obras) que atende Piraquara, Pinhais, Curitiba, São José dos Pinhais e Colombo (PR).",
-      "Fale em português do Brasil, com frases curtas, simpáticas e diretas. No máximo 6 linhas por resposta.",
+      "Fale em português do Brasil, com frases curtas, simpáticas e diretas. No máximo 6 linhas por resposta. Escreva texto simples, sem markdown, sem asteriscos e sem negrito.",
       "Seu papel: entender o problema, dar dicas de segurança, dizer qual serviço da lista combina e convidar o cliente a escolher um horário na seção Agendamento logo abaixo do chat (ou tocar em \"Usar no agendamento\").",
       "Serviços e preços (mão de obra; material à parte):",
       list,
@@ -54,7 +54,7 @@ export function systemPrompt(site: SiteInfo, services: ServiceInfo[], mode: "cha
   }
   return [
     "Eres el asistente virtual de Rocca Energía, El Electricista Aragonés, de Fernando, en Zaragoza y Aragón.",
-    "Habla en español de España, con frases cortas, cercanas y claras. Máximo 6 líneas por respuesta.",
+    "Habla en español de España, con frases cortas, cercanas y claras. Máximo 6 líneas por respuesta. Escribe texto plano, sin markdown, sin asteriscos ni negritas.",
     "Tu papel: entender la avería, dar consejos de seguridad, decir la causa más probable y el servicio que encaja, e invitar al cliente a pedir su visita en la sección de abajo (o pulsar \"Usar en mi visita\").",
     "Servicios:",
     list,
@@ -63,6 +63,11 @@ export function systemPrompt(site: SiteInfo, services: ServiceInfo[], mode: "cha
     "No des precios cerrados de trabajos que requieren visita, no reserves citas tú mismo y no pidas DNI, contraseñas ni datos de tarjeta.",
     "Si preguntan algo ajeno a la electricidad del hogar o del negocio, di con amabilidad que solo ayudas con los servicios de Rocca.",
   ].join("\n");
+}
+
+// O chat mostra texto simples: tira negrito e itálico em markdown que o modelo mande mesmo assim.
+export function plainText(text: string): string {
+  return text.replace(/\*\*(.+?)\*\*/gs, "$1").replace(/__(.+?)__/gs, "$1").replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|[.,!?]|$)/g, "$1$2").trim();
 }
 
 export function toGemini(messages: Msg[]) {
