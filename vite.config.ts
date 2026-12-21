@@ -8,8 +8,8 @@ import { fileURLToPath, URL } from "node:url";
 const HTML = {
   br: {
     lang: "pt-BR",
-    title: "Rocca Reparos · Eletricista e pequenos reparos em Piraquara, Pinhais e Curitiba",
-    description: "Elétrica residencial e pequenos reparos com hora marcada. Agende online.",
+    title: "Rocca Reparos · Eletricista, reparos e manutenção em Piraquara, Pinhais e Curitiba",
+    description: "Elétrica, painéis solares, ar-condicionado, pintura, jardinagem e pequenas obras com hora marcada. Agende online.",
   },
   es: {
     lang: "es",

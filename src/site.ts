@@ -81,10 +81,10 @@ const br: SiteText = {
   owner: "Fernando",
   area: "Piraquara, Pinhais, Curitiba, São José dos Pinhais e Colombo",
   hero: {
-    title: "Eletricista e pequenos reparos",
+    title: "Eletricista, reparos e manutenção",
     highlight: "com hora marcada",
     subtitle:
-      "Chuveiro, tomadas, luminárias, ventilador de teto, suporte de TV, prateleiras, cortinas e revisão elétrica. Preço combinado antes e garantia de 90 dias na mão de obra.",
+      "Elétrica, painéis solares, ar-condicionado, pintura, jardinagem, lavagem e pequenas obras. Preço combinado antes e garantia de 90 dias na mão de obra.",
     ctaBook: "Agendar horário",
     ctaChat: "Descrever meu problema",
     badges: ["Preço combinado antes", "Garantia de 90 dias", "Atendimento com hora marcada"],
@@ -93,8 +93,8 @@ const br: SiteText = {
   nav: { services: "Serviços", assistant: "Assistente", book: "Agendar" },
   servicesSection: {
     eyebrow: "Serviços",
-    title: "O que eu resolvo na sua casa",
-    intro: "Escolha um serviço para ver os horários livres. Material à parte: você compra, ou eu compro e cobro pela nota da loja.",
+    title: "O que eu faço na sua casa",
+    intro: "Escolha um serviço para ver os horários livres. Nos serviços maiores, você agenda uma visita de orçamento sem custo. Material à parte: você compra, ou eu compro e cobro pela nota da loja.",
   },
   priceTable: {
     title: "Tabela de mão de obra",
@@ -112,6 +112,11 @@ const br: SiteText = {
       ["Fechadura", "R$ 80"],
       ["Torneira, sifão ou filtro", "R$ 70 a 80"],
       ["Revisão elétrica até 70 m²", "R$ 250"],
+      ["Limpeza de painéis solares", "R$ 20 por placa, mínimo R$ 180"],
+      ["Revisão de sistema solar até 20 placas", "R$ 280"],
+      ["Jardinagem (até 2 horas)", "R$ 150"],
+      ["Lavagem externa", "R$ 8 por m², mínimo R$ 180"],
+      ["Ar-condicionado, carregador, cerca elétrica, pintura, demolição, quebra de piso e telhado", "Orçamento na visita, sem custo"],
       ["Diária (8 horas)", "R$ 450"],
     ],
     notes: [
@@ -120,7 +125,6 @@ const br: SiteText = {
       "Urgência no mesmo dia, fim de semana ou à noite: +50%, só pelo WhatsApp.",
     ],
   },
-  offer: "Lançamento: os 5 primeiros clientes ganham 20% de desconto se autorizarem fotos do serviço e deixarem uma avaliação no Google.",
   assistant: {
     eyebrow: "Assistente",
     title: "O que está acontecendo aí?",
@@ -133,7 +137,7 @@ const br: SiteText = {
     suggestions: [
       "O chuveiro parou de esquentar",
       "O disjuntor desarma sozinho",
-      "Quero instalar um ventilador de teto",
+      "Quero limpar meus painéis solares",
       "Tenho uma lista de pequenos reparos",
     ],
     placeholder: "Descreva o problema...",
