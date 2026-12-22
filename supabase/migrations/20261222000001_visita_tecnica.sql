@@ -1,5 +1,5 @@
 -- Troca a visita de orçamento grátis por visita técnica paga, descontada se o cliente fechar o serviço,
--- com vistoria de segurança incluída. O valor (R$ 90) foi sugerido; confirmar com o Fernando antes de aplicar.
+-- com vistoria de segurança incluída. Valor R$ 90 escolhido pelo Fernando em 22/12/2026.
 update public.services
 set name = replace(name, '(visita de orçamento)', '(visita técnica)'),
     price_label = replace(price_label, 'Visita grátis', 'Visita técnica R$ 90, descontada se fechar'),
