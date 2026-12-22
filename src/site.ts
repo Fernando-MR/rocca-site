@@ -88,7 +88,7 @@ const br: SiteText = {
       "Elétrica, painéis solares, ar-condicionado, pintura, jardinagem, lavagem e pequenas obras. Preço combinado antes e garantia de 90 dias na mão de obra.",
     ctaBook: "Agendar horário",
     ctaChat: "Descrever meu problema",
-    badges: ["Preço combinado antes", "Garantia de 90 dias", "Atendimento com hora marcada"],
+    badges: ["Formação em elétrica e padrão Copel", "Preço combinado antes", "Garantia de 90 dias", "Atendimento com hora marcada"],
     photoCaption: "Segurança em primeiro lugar",
   },
   nav: { services: "Serviços", assistant: "Assistente", book: "Agendar" },
@@ -102,7 +102,7 @@ const br: SiteText = {
     title: "Alguns serviços que eu fiz",
     intro: "Elétrica, painéis solares e iluminação, do jeito que ficou na casa do cliente.",
     aboutTitle: "Quem vai na sua casa",
-    about: "Sou o Fernando, da Rocca. Quem agenda pelo site fala comigo e é atendido por mim, com hora marcada e preço combinado antes.",
+    about: "Sou o Fernando, da Rocca, com formação em elétrica residencial, predial e comercial e em padrão Copel. Quem agenda pelo site fala comigo e é atendido por mim, com hora marcada e preço combinado antes.",
     items: [
       { file: "paineis-solares-1", caption: "Painéis solares no telhado" },
       { file: "inversor-solar", caption: "Inversor solar com proteção e eletrodutos" },
