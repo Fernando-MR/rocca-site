@@ -55,3 +55,11 @@ describe("data de abertura no assistente", () => {
     expect(p).toContain("sábado das 8h às 13h");
   });
 });
+
+describe("promoção e pagamento", () => {
+  it("o prompt BR fala da promoção e do pagamento presencial", () => {
+    const p = systemPrompt({ id: "br", name: "Rocca Reparos", opens_on: "2027-01-16" }, [], "chat");
+    expect(p).toContain("de R$ 120 por R$ 90");
+    expect(p).toContain("só presencial");
+  });
+});

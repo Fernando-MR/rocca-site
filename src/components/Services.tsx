@@ -1,6 +1,7 @@
 import { T } from "@/site";
 import type { Service } from "@/lib/supabase";
 import { Clock, Tool } from "./icons";
+import { PaymentNotice, PromoText, hasVisitPromo } from "./Promo";
 
 export function durationLabel(min: number, locale: string) {
   const pt = locale.startsWith("pt");
@@ -15,7 +16,8 @@ export function Services({ services, onPick }: { services: Service[]; onPick: (i
     <section id="servicos" className="mx-auto max-w-6xl px-4 py-16">
       <p className="eyebrow">{T.servicesSection.eyebrow}</p>
       <h2 className="mt-2 text-3xl font-bold text-marinho md:text-4xl">{T.servicesSection.title}</h2>
-      <p className="mt-3 max-w-2xl text-cinza">{T.servicesSection.intro}</p>
+      <p className="mt-3 max-w-2xl text-cinza"><PromoText text={T.servicesSection.intro} /></p>
+      <PaymentNotice />
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((s) => (
@@ -25,7 +27,10 @@ export function Services({ services, onPick }: { services: Service[]; onPick: (i
             </span>
             <h3 className="text-lg font-bold text-marinho">{s.name}</h3>
             <p className="mt-1 flex-1 text-sm text-cinza">{s.description}</p>
-            <p className="mt-3 text-sm font-semibold text-marinho">{s.price_label}</p>
+            {hasVisitPromo(s.price_label) && T.visitPromo && (
+              <p className="mt-3 w-fit rounded-full bg-laranja/20 px-2 py-0.5 text-xs font-semibold text-marinho">{T.visitPromo.label}</p>
+            )}
+            <p className="mt-3 text-sm font-semibold text-marinho"><PromoText text={s.price_label} compact /></p>
             <p className="mt-1 flex items-center gap-1 text-xs text-cinza">
               <Clock className="size-3.5" /> {durationLabel(s.duration_minutes, T.locale)}
             </p>
@@ -45,7 +50,7 @@ export function Services({ services, onPick }: { services: Service[]; onPick: (i
                 {T.priceTable.rows.map(([a, b]) => (
                   <tr key={a} className="border-b border-borda last:border-0">
                     <td className="px-5 py-2">{a}</td>
-                    <td className="px-5 py-2 text-right font-medium text-marinho">{b}</td>
+                    <td className="px-5 py-2 text-right font-medium text-marinho"><PromoText text={b} /></td>
                   </tr>
                 ))}
               </tbody>

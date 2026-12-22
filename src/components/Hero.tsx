@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { T } from "@/site";
 import { Check, Pin, Shield, Bolt } from "./icons";
+import { PaymentNotice } from "./Promo";
 
 export function Hero() {
   const [photoOk, setPhotoOk] = useState(true);
@@ -25,6 +26,7 @@ export function Hero() {
               <li key={b} className="flex items-center gap-2"><Check className="size-4 text-laranja" />{b}</li>
             ))}
           </ul>
+          <PaymentNotice dark />
         </div>
         <div className="relative mx-auto w-full max-w-sm">
           <div className="aspect-square overflow-hidden rounded-3xl border-2 border-laranja/60 bg-marinho-2 shadow-[0_0_60px_rgba(245,158,11,0.25)]">

@@ -16,6 +16,10 @@ export type SiteText = {
   gallery: { eyebrow: string; title: string; intro: string; aboutTitle: string; about: string; items: { file: string; caption: string }[] };
   priceTable?: { title: string; rows: [string, string][]; notes: string[] };
   offer?: string;
+  // Aviso de pagamento, mostrado no topo, nos serviços e no formulário.
+  payment?: { title: string; text: string };
+  // Promoção da visita técnica. "{visita}" nos textos e "Visita técnica R$ 90" nos serviços do banco viram o preço riscado.
+  visitPromo?: { label: string; old: string; now: string };
   assistant: {
     eyebrow: string;
     title: string;
@@ -78,6 +82,12 @@ const br: SiteText = {
   id: "br",
   locale: "pt-BR",
   currencyNote: "Mão de obra. Material à parte.",
+  payment: {
+    title: "Pagamento só presencial.",
+    text: "Você paga pessoalmente, no local do atendimento. O site não cobra nada e eu não peço pagamento antecipado.",
+  },
+  // Para encerrar a promoção, apague visitPromo: os textos voltam a mostrar só R$ 90.
+  visitPromo: { label: "Promoção de Ano Novo", old: "R$ 120", now: "R$ 90" },
   brand: { first: "ROCCA", second: "REPAROS" },
   owner: "Fernando",
   area: "Piraquara, Pinhais, Curitiba, São José dos Pinhais e Colombo",
@@ -95,7 +105,7 @@ const br: SiteText = {
   servicesSection: {
     eyebrow: "Serviços",
     title: "O que eu faço na sua casa",
-    intro: "Escolha um serviço para ver os horários livres. Nos serviços maiores, começo com uma visita técnica de R$ 90, que já inclui uma vistoria de segurança, e o valor é descontado se você fechar o serviço. Material à parte: você compra, ou eu compro e cobro pela nota da loja.",
+    intro: "Escolha um serviço para ver os horários livres. Nos serviços maiores, começo com uma visita técnica de {visita}, que já inclui uma vistoria de segurança, e o valor é descontado se você fechar o serviço. Material à parte: você compra, ou eu compro e cobro pela nota da loja.",
   },
   gallery: {
     eyebrow: "Trabalhos",
@@ -134,7 +144,7 @@ const br: SiteText = {
       ["Revisão de sistema solar até 20 placas", "R$ 280"],
       ["Jardinagem (até 2 horas)", "R$ 150"],
       ["Lavagem externa", "R$ 8 por m², mínimo R$ 180"],
-      ["Visita técnica com vistoria de segurança (ar-condicionado, carregador, cerca elétrica, pintura, demolição, quebra de piso e telhado)", "R$ 90, descontado se fechar o serviço"],
+      ["Visita técnica com vistoria de segurança (ar-condicionado, carregador, cerca elétrica, pintura, demolição, quebra de piso e telhado)", "{visita}, descontado se fechar o serviço"],
       ["Diária (8 horas)", "R$ 450"],
     ],
     notes: [
@@ -185,6 +195,7 @@ const br: SiteText = {
     addressPlaceholder: "Ex.: Rua das Flores, 100, Centro, Piraquara",
     details: "O que precisa ser feito (opcional)",
     detailsPlaceholder: "Ex.: trocar 3 tomadas e instalar uma luminária na sala",
+    feeTitle: "Pagamento só presencial, no local do atendimento. O site não cobra nada.",
     feeText:
       "Preço combinado antes do serviço. Material à parte. Deslocamento grátis em Piraquara e Pinhais, R$ 20 a 30 para Curitiba, São José dos Pinhais e Colombo.",
     accept: "Li e concordo com as condições acima.",
