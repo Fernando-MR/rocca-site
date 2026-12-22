@@ -95,7 +95,7 @@ const br: SiteText = {
   servicesSection: {
     eyebrow: "Serviços",
     title: "O que eu faço na sua casa",
-    intro: "Escolha um serviço para ver os horários livres. Nos serviços maiores, você agenda uma visita de orçamento sem custo. Material à parte: você compra, ou eu compro e cobro pela nota da loja.",
+    intro: "Escolha um serviço para ver os horários livres. Nos serviços maiores, começo com uma visita técnica de R$ 90, que já inclui uma vistoria de segurança, e o valor é descontado se você fechar o serviço. Material à parte: você compra, ou eu compro e cobro pela nota da loja.",
   },
   gallery: {
     eyebrow: "Trabalhos",
@@ -134,7 +134,7 @@ const br: SiteText = {
       ["Revisão de sistema solar até 20 placas", "R$ 280"],
       ["Jardinagem (até 2 horas)", "R$ 150"],
       ["Lavagem externa", "R$ 8 por m², mínimo R$ 180"],
-      ["Ar-condicionado, carregador, cerca elétrica, pintura, demolição, quebra de piso e telhado", "Orçamento na visita, sem custo"],
+      ["Visita técnica com vistoria de segurança (ar-condicionado, carregador, cerca elétrica, pintura, demolição, quebra de piso e telhado)", "R$ 90, descontado se fechar o serviço"],
       ["Diária (8 horas)", "R$ 450"],
     ],
     notes: [
