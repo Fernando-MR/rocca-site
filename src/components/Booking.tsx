@@ -3,6 +3,7 @@ import { SITE_ID, T } from "@/site";
 import { backendReady, supabase, type Service, type SitePublic, type Slot } from "@/lib/supabase";
 import { addDays, formatDayLong, formatDayShort, formatTime, formatWhen, googleCalendarLink, groupByDay, todayKey, whatsappLink } from "@/lib/time";
 import { durationLabel } from "./Services";
+import { PromoText } from "./Promo";
 
 type Done = { code: string; starts_at: string; ends_at: string; service: string; name: string };
 type BookError = keyof typeof T.booking.errors;
@@ -34,6 +35,9 @@ export function Booking(props: {
   useEffect(() => { if (prefill) setDetails(prefill); }, [prefill]);
 
   const service = services.find((s) => s.id === serviceId) ?? null;
+  // "Outro serviço": a descrição vira o campo principal e é obrigatória.
+  const isOther = service?.code === "outro";
+  const [picking, setPicking] = useState(false);
   const start = useMemo(() => {
     const today = todayKey(tz);
     return site?.opens_on && site.opens_on > today ? site.opens_on : today;
@@ -58,6 +62,7 @@ export function Booking(props: {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!service || !slot) return;
+    if (isOther && details.trim().length < 5) { setError("descricao"); return; }
     if (!accepted) { setError("aceite"); return; }
     setSending(true);
     setError(null);
@@ -99,16 +104,40 @@ export function Booking(props: {
         ) : (
           <>
             <Step title={T.booking.stepService}>
-              <label className="sr-only" htmlFor="svc">{T.booking.stepService}</label>
-              <select id="svc" className="input" value={serviceId ?? ""} onChange={(e) => onServiceChange(e.target.value)}>
-                <option value="" disabled>—</option>
-                {services.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name} · {s.price_label} · {durationLabel(s.duration_minutes, T.locale)}</option>
-                ))}
-              </select>
+              {service && !picking ? (
+                <div className="flex items-start gap-3 rounded-2xl border-2 border-laranja bg-laranja/10 p-4">
+                  <div className="flex-1">
+                    <p className="font-bold text-marinho">{service.name}</p>
+                    <p className="mt-0.5 text-sm text-cinza"><PromoText text={service.price_label} compact /> · {durationLabel(service.duration_minutes, T.locale)}</p>
+                  </div>
+                  <button type="button" className="shrink-0 text-sm font-medium text-marinho underline" onClick={() => setPicking(true)}>
+                    {T.booking.changeService}
+                  </button>
+                </div>
+              ) : (
+                <div role="radiogroup" aria-label={T.booking.stepService} className="max-h-[26rem] space-y-2 overflow-y-auto pr-1">
+                  {services.map((s) => {
+                    const on = s.id === serviceId;
+                    return (
+                      <button key={s.id} type="button" role="radio" aria-checked={on}
+                        onClick={() => { onServiceChange(s.id); setPicking(false); }}
+                        className={`block w-full rounded-xl border px-4 py-3 text-left transition ${on ? "border-laranja bg-laranja/10" : "border-borda hover:border-laranja"}`}>
+                        <span className="block font-bold text-marinho">{s.name}</span>
+                        <span className="mt-0.5 block text-sm text-cinza"><PromoText text={s.price_label} compact /> · {durationLabel(s.duration_minutes, T.locale)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {isOther && !picking && (
+                <div className="mt-4">
+                  <label className="label" htmlFor="b-other">{T.booking.otherLabel}</label>
+                  <textarea id="b-other" className="input min-h-28" maxLength={1500} placeholder={T.booking.otherPlaceholder} value={details} onChange={(e) => setDetails(e.target.value)} />
+                </div>
+              )}
             </Step>
 
-            {service && (
+            {service && !picking && (
               <Step title={T.booking.stepDay}>
                 {slots === null ? (
                   <p className="text-sm text-cinza">{T.booking.loading}</p>
@@ -137,7 +166,7 @@ export function Booking(props: {
               </Step>
             )}
 
-            {service && day && (
+            {service && !picking && day && (
               <Step title={T.booking.stepTime}>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                   {(byDay.get(day) ?? []).map((s) => {
@@ -153,7 +182,7 @@ export function Booking(props: {
               </Step>
             )}
 
-            {service && slot && (
+            {service && !picking && slot && (
               <Step title={T.booking.stepData}>
                 <p className="mb-4 rounded-xl bg-creme px-4 py-3 text-sm">
                   <strong>{service.name}</strong> · {formatWhen(slot.starts_at, tz, T.locale)}–{formatTime(slot.ends_at, tz, T.locale)}
@@ -171,10 +200,10 @@ export function Booking(props: {
                     <label className="label" htmlFor="b-addr">{T.booking.address}</label>
                     <input id="b-addr" className="input" required minLength={3} maxLength={160} autoComplete="street-address" placeholder={T.booking.addressPlaceholder} value={address} onChange={(e) => setAddress(e.target.value)} />
                   </div>
-                  <div className="sm:col-span-2">
+                  {!isOther && <div className="sm:col-span-2">
                     <label className="label" htmlFor="b-det">{T.booking.details}</label>
                     <textarea id="b-det" className="input min-h-24" maxLength={1500} placeholder={T.booking.detailsPlaceholder} value={details} onChange={(e) => setDetails(e.target.value)} />
-                  </div>
+                  </div>}
                   <div className="rounded-2xl border border-laranja/50 bg-laranja/10 p-4 text-sm sm:col-span-2">
                     <p>{T.booking.feeTitle && <strong>{T.booking.feeTitle} </strong>}{T.booking.feeText}</p>
                     <label className="mt-3 flex items-start gap-2">

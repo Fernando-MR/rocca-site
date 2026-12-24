@@ -67,7 +67,10 @@ export type SiteText = {
     submit: string;
     sending: string;
     change: string;
-    errors: Record<"ocupado" | "dados" | "limite" | "fechado" | "servico" | "rede" | "aceite", string>;
+    errors: Record<"ocupado" | "dados" | "limite" | "fechado" | "servico" | "rede" | "aceite" | "descricao", string>;
+    changeService: string;
+    otherLabel: string;
+    otherPlaceholder: string;
     done: {
       title: string;
       text: (when: string) => string;
@@ -225,7 +228,11 @@ const br: SiteText = {
       servico: "Escolha um serviço.",
       rede: "Não consegui enviar. Verifique a internet e tente de novo.",
       aceite: "Marque que concorda com as condições.",
+      descricao: "Descreva o serviço que você precisa.",
     },
+    changeService: "Trocar serviço",
+    otherLabel: "Descreva o serviço que você precisa",
+    otherPlaceholder: "Ex.: instalar uma campainha e trocar o portão eletrônico de lugar",
     done: {
       title: "Pedido recebido!",
       text: (when) => `Seu horário ficou reservado para ${when}. Eu confirmo pelo WhatsApp.`,
@@ -347,7 +354,11 @@ const es: SiteText = {
       servico: "Elige un servicio.",
       rede: "No se ha podido enviar. Revisa la conexión e inténtalo de nuevo.",
       aceite: "Marca que aceptas la tarifa.",
+      descricao: "Describe el trabajo que necesitas.",
     },
+    changeService: "Cambiar servicio",
+    otherLabel: "Describe el trabajo que necesitas",
+    otherPlaceholder: "Ej.: cambiar un enchufe de sitio y poner un timbre",
     done: {
       title: "¡Solicitud recibida!",
       text: (when) => `Tu hueco queda reservado para el ${when}. Te confirmamos por WhatsApp.`,

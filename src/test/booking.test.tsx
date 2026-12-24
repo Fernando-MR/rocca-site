@@ -64,4 +64,34 @@ describe("agendamento", () => {
     expect(wa.href).toContain("wa.me/5541999990000");
     expect(decodeURIComponent(wa.href)).toContain("Código AB12CD");
   });
+
+  it("Outro serviço pede a descrição antes de enviar", async () => {
+    rpc.mockImplementation((fn: string) => {
+      if (fn === "available_slots") return Promise.resolve({ data: slots, error: null });
+      return Promise.resolve({ data: { ok: false, error: "ocupado" }, error: null });
+    });
+    const outro = [{ id: "s9", code: "outro", name: "Outro serviço (descrever)", description: "", price_label: "Valor estimado", duration_minutes: 60, sort: 998, active: true }];
+    render(<Booking site={site} services={outro} serviceId="s9" onServiceChange={() => {}} prefill="" />);
+    expect(screen.getByText("Outro serviço (descrever)").tagName).toBe("P");
+    expect(screen.getByLabelText(/Descreva o serviço/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: /04\/03/ }));
+    fireEvent.click(screen.getByRole("button", { name: "08:00" }));
+    expect(screen.queryByLabelText(/O que precisa/)).toBeNull();
+    fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Maria" } });
+    fireEvent.change(screen.getByLabelText("WhatsApp"), { target: { value: "41999990000" } });
+    fireEvent.change(screen.getByLabelText(/Endereço/), { target: { value: "Rua A, 1" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Pedir este horário" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Descreva o serviço");
+    expect(rpc).not.toHaveBeenCalledWith("book_slot", expect.anything());
+  });
+
+  it("lista os serviços com o nome em negrito quando nenhum foi escolhido", () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    const pick = vi.fn();
+    render(<Booking site={site} services={services} serviceId={null} onServiceChange={pick} prefill="" />);
+    const opt = screen.getByRole("radio", { name: /Pequenos reparos/ });
+    fireEvent.click(opt);
+    expect(pick).toHaveBeenCalledWith("s1");
+  });
 });
