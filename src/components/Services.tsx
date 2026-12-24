@@ -18,6 +18,7 @@ export function Services({ services, onPick }: { services: Service[]; onPick: (i
       <h2 className="mt-2 text-3xl font-bold text-marinho md:text-4xl">{T.servicesSection.title}</h2>
       <p className="mt-3 max-w-2xl text-cinza"><PromoText text={T.servicesSection.intro} /></p>
       <PaymentNotice />
+      {T.estimateNote && <p className="mt-3 max-w-2xl text-sm text-cinza">{T.estimateNote}</p>}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((s) => (

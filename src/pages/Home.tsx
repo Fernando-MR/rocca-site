@@ -37,10 +37,10 @@ export function Home() {
     <>
       <Header />
       <main id="main-content">
-        <Hero />
+        <Hero whatsapp={site?.whatsapp ?? null} />
         <Services services={services} onPick={pick} />
         <Gallery />
-        <Assistant onSummary={setPrefill} />
+        <Assistant services={services} whatsapp={site?.whatsapp ?? null} onSummary={setPrefill} onPick={pick} />
         <Booking site={site} services={services} serviceId={serviceId} onServiceChange={setServiceId} prefill={prefill} />
       </main>
       <Footer whatsapp={site?.whatsapp ?? null} />

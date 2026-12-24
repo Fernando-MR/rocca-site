@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { SITE_ID, T } from "@/site";
-import { backendReady, supabase } from "@/lib/supabase";
+import { backendReady, supabase, type Service } from "@/lib/supabase";
+import { whatsappLink } from "@/lib/time";
 import { clearChat, loadChat, saveChat, type ChatMessage } from "@/lib/chatStore";
 import { Chat, Send } from "./icons";
 
-type Reply = { reply?: string; summary?: string; error?: string };
+type Reply = { reply?: string; service?: string | null; summary?: string; error?: string };
 
 async function ask(messages: ChatMessage[], mode: "chat" | "resumo"): Promise<Reply> {
   if (!backendReady) return { error: "offline" };
   const { data, error } = await supabase.functions.invoke<Reply>("assistente", {
-    body: { site: SITE_ID, mode, messages },
+    body: { site: SITE_ID, mode, messages: messages.map(({ role, content }) => ({ role, content })) },
   });
   if (error) {
     const status = (error as { context?: { status?: number } }).context?.status;
@@ -18,7 +19,12 @@ async function ask(messages: ChatMessage[], mode: "chat" | "resumo"): Promise<Re
   return data ?? { error: "erro" };
 }
 
-export function Assistant({ onSummary }: { onSummary: (text: string) => void }) {
+export function Assistant({ services, whatsapp, onSummary, onPick }: {
+  services: Service[];
+  whatsapp: string | null;
+  onSummary: (text: string) => void;
+  onPick: (serviceId: string) => void;
+}) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadChat(SITE_ID));
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,12 +46,13 @@ export function Assistant({ onSummary }: { onSummary: (text: string) => void }) 
     setNotice(null);
     const r = await ask(next.slice(-12), "chat");
     setBusy(false);
-    if (r.reply) setMessages([...next, { role: "assistant", content: r.reply }]);
+    if (r.reply) setMessages([...next, { role: "assistant", content: r.reply, service: r.service ?? null }]);
     else setNotice(r.error === "offline" ? T.assistant.unavailable : T.assistant.error);
   }
 
-  async function useInBooking() {
+  async function useInBooking(serviceId?: string) {
     if (busy) return;
+    if (serviceId) onPick(serviceId);
     setBusy(true);
     setNotice(T.assistant.preparing);
     const r = await ask(messages.slice(-12), "resumo");
@@ -57,6 +64,10 @@ export function Assistant({ onSummary }: { onSummary: (text: string) => void }) 
   }
 
   const hasUserText = messages.some((m) => m.role === "user");
+  // Botão de agendar só na última resposta, e só se o serviço sugerido existe na lista.
+  const last = messages[messages.length - 1];
+  const suggested = last?.role === "assistant" && last.service ? services.find((s) => s.name === last.service) ?? null : null;
+  const emergency = T.urgent && whatsapp ? whatsappLink(whatsapp, T.urgent.message) : null;
 
   return (
     <section id="assistente" className="bg-marinho py-16 text-white">
@@ -75,6 +86,11 @@ export function Assistant({ onSummary }: { onSummary: (text: string) => void }) 
               <p className="font-semibold text-marinho">{T.assistant.name}</p>
               <p className="text-xs text-cinza">{T.assistant.tagline}</p>
             </div>
+            {emergency && (
+              <a href={emergency} target="_blank" rel="noreferrer" className="rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700">
+                {T.urgent!.short}
+              </a>
+            )}
             {hasUserText && (
               <button type="button" className="text-xs text-cinza underline" onClick={() => { clearChat(SITE_ID); setMessages([]); }}>
                 {SITE_ID === "br" ? "Limpar" : "Borrar"}
@@ -94,13 +110,18 @@ export function Assistant({ onSummary }: { onSummary: (text: string) => void }) 
               </div>
             )}
             {messages.map((m, i) => <Bubble key={i} role={m.role} text={m.content} />)}
+            {suggested && !busy && (
+              <button type="button" className="btn-primary w-full py-2.5 text-sm" onClick={() => useInBooking(suggested.id)}>
+                {T.assistant.bookService(suggested.name)}
+              </button>
+            )}
             {busy && <p className="text-sm text-cinza">…</p>}
             {notice && <p className="rounded-xl bg-laranja/15 px-3 py-2 text-sm text-marinho">{notice}</p>}
           </div>
 
           {hasUserText && (
             <div className="border-t border-borda px-5 pt-3">
-              <button type="button" className="btn-primary w-full py-2 text-sm" onClick={useInBooking} disabled={busy}>
+              <button type="button" className={`${suggested ? "btn-line" : "btn-primary"} w-full py-2 text-sm`} onClick={() => useInBooking()} disabled={busy}>
                 {T.assistant.useInBooking}
               </button>
             </div>

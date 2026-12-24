@@ -3,7 +3,7 @@
 // e o site mostra que o assistente está fora do ar.
 // Não registra o conteúdo das conversas nos logs.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { cleanMessages, plainText, systemPrompt, toGemini, type ServiceInfo, type SiteInfo } from "../_shared/prompt.ts";
+import { cleanMessages, plainText, splitService, systemPrompt, toGemini, type ServiceInfo, type SiteInfo } from "../_shared/prompt.ts";
 
 const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 const PER_VISITOR_PER_DAY = 40;
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt(site as SiteInfo, (services ?? []) as ServiceInfo[], mode) }] },
       contents: toGemini(messages),
-      generationConfig: { temperature: mode === "resumo" ? 0.1 : 0.4, maxOutputTokens: mode === "resumo" ? 220 : 450 },
+      generationConfig: { temperature: mode === "resumo" ? 0.1 : 0.4, maxOutputTokens: mode === "resumo" ? 220 : 520 },
     }),
   });
   if (!res.ok) {
@@ -76,5 +76,8 @@ Deno.serve(async (req) => {
     (out?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join(""),
   );
   if (!text) return json({ error: "vazio" }, 502);
-  return json(mode === "resumo" ? { summary: text.slice(0, 1400) } : { reply: text.slice(0, 2000) });
+  if (mode === "resumo") return json({ summary: text.slice(0, 1400) });
+  const { text: reply, service } = splitService(text, ((services ?? []) as ServiceInfo[]).map((s) => s.name));
+  if (!reply) return json({ error: "vazio" }, 502);
+  return json({ reply: reply.slice(0, 2000), service });
 });

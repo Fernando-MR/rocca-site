@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanMessages, dayLabel, plainText, systemPrompt, toGemini } from "../../supabase/functions/_shared/prompt";
+import { cleanMessages, dayLabel, plainText, splitService, systemPrompt, toGemini } from "../../supabase/functions/_shared/prompt";
 
 describe("assistente: validação", () => {
   it("aceita conversa que termina com o cliente e corta textos longos", () => {
@@ -52,7 +52,7 @@ describe("data de abertura no assistente", () => {
     expect(dayLabel("2027-01-16", "pt")).toBe("16 de janeiro de 2027");
     const p = systemPrompt({ id: "br", name: "Rocca Reparos", opens_on: "2027-01-16" }, [], "chat");
     expect(p).toContain("a partir de 16 de janeiro de 2027");
-    expect(p).toContain("sábado das 8h às 13h");
+    expect(p).toContain("sábado das 10h às 16h");
   });
 });
 
@@ -61,5 +61,33 @@ describe("promoção e pagamento", () => {
     const p = systemPrompt({ id: "br", name: "Rocca Reparos", opens_on: "2027-01-16" }, [], "chat");
     expect(p).toContain("de R$ 120 por R$ 90");
     expect(p).toContain("só presencial");
+  });
+});
+
+describe("serviço sugerido pelo assistente", () => {
+  const names = ["Chuveiro elétrico", "Troca de disjuntor", "Limpeza de painéis solares"];
+  it("tira a linha SERVIÇO e devolve o nome exato da lista", () => {
+    const r = splitService("Parece a resistência.\nDesligue o disjuntor antes.\nSERVIÇO: chuveiro eletrico", names);
+    expect(r.text).toBe("Parece a resistência.\nDesligue o disjuntor antes.");
+    expect(r.service).toBe("Chuveiro elétrico");
+  });
+  it("aceita SERVICO sem cedilha e nome parecido", () => {
+    expect(splitService("Ok.\nServico: Limpeza de painéis solares.", names).service).toBe("Limpeza de painéis solares");
+  });
+  it("sem linha ou com serviço fora da lista, não sugere nada", () => {
+    expect(splitService("Me conta mais.", names)).toEqual({ text: "Me conta mais.", service: null });
+    const r = splitService("Ok.\nSERVIÇO: Conserto de geladeira", names);
+    expect(r.service).toBeNull();
+    expect(r.text).toBe("Ok.");
+  });
+});
+
+describe("preço estimado e emergência", () => {
+  it("o prompt BR fala que o preço é estimativa e do botão de emergência", () => {
+    const p = systemPrompt({ id: "br", name: "Rocca Reparos" }, [], "chat");
+    expect(p).toContain("estimativas");
+    expect(p).toContain("Emergência");
+    expect(p).toContain("SERVIÇO:");
+    expect(p).not.toContain("8h às 13h");
   });
 });

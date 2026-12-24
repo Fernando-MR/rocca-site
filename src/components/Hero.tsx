@@ -2,8 +2,9 @@ import { useState } from "react";
 import { T } from "@/site";
 import { Check, Pin, Shield, Bolt } from "./icons";
 import { PaymentNotice } from "./Promo";
+import { whatsappLink } from "@/lib/time";
 
-export function Hero() {
+export function Hero({ whatsapp }: { whatsapp: string | null }) {
   const [photoOk, setPhotoOk] = useState(true);
   return (
     <section className="relative overflow-hidden bg-marinho text-white">
@@ -26,6 +27,14 @@ export function Hero() {
               <li key={b} className="flex items-center gap-2"><Check className="size-4 text-laranja" />{b}</li>
             ))}
           </ul>
+          {T.urgent && whatsapp && (
+            <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-red-400/60 bg-red-600/15 p-4 sm:flex-row sm:items-center">
+              <p className="flex-1 text-sm text-white/90"><strong className="text-white">{T.urgent.title}</strong> {T.urgent.text}</p>
+              <a href={whatsappLink(whatsapp, T.urgent.message)} target="_blank" rel="noreferrer" className="shrink-0 rounded-xl bg-red-600 px-4 py-3 text-center font-semibold text-white hover:bg-red-700">
+                {T.urgent.button}
+              </a>
+            </div>
+          )}
           <PaymentNotice dark />
         </div>
         <div className="relative mx-auto w-full max-w-sm">

@@ -1,5 +1,6 @@
 // Conversa do assistente guardada no navegador por 24 horas.
-export type ChatMessage = { role: "user" | "assistant"; content: string };
+// service: nome do serviço que o assistente sugeriu nessa resposta (vira o botão de agendar).
+export type ChatMessage = { role: "user" | "assistant"; content: string; service?: string | null };
 
 const KEY = "rocca-chat-v1";
 const TTL = 24 * 60 * 60 * 1000;

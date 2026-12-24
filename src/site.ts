@@ -20,6 +20,10 @@ export type SiteText = {
   payment?: { title: string; text: string };
   // Promoção da visita técnica. "{visita}" nos textos e "Visita técnica R$ 90" nos serviços do banco viram o preço riscado.
   visitPromo?: { label: string; old: string; now: string };
+  // Atendimento de emergência: botão que abre o WhatsApp com a mensagem pronta.
+  urgent?: { title: string; text: string; button: string; short: string; message: string };
+  // Aviso de que os valores do site são estimativas.
+  estimateNote?: string;
   assistant: {
     eyebrow: string;
     title: string;
@@ -33,6 +37,7 @@ export type SiteText = {
     send: string;
     disclaimer: string;
     useInBooking: string;
+    bookService: (service: string) => string;
     preparing: string;
     unavailable: string;
     error: string;
@@ -88,6 +93,14 @@ const br: SiteText = {
   },
   // Para encerrar a promoção, apague visitPromo: os textos voltam a mostrar só R$ 90.
   visitPromo: { label: "Promoção de Ano Novo", old: "R$ 120", now: "R$ 90" },
+  urgent: {
+    title: "Emergência?",
+    text: "Chame direto no WhatsApp que eu vejo o mais rápido possível. Urgência tem acréscimo de 50%. Com fumaça, faísca ou cheiro de queimado, desligue o disjuntor geral se for seguro e ligue 193.",
+    button: "Emergência no WhatsApp",
+    short: "Emergência",
+    message: "Olá, Fernando! Preciso de um atendimento de emergência. O problema é: ",
+  },
+  estimateNote: "Os valores do site são estimativas e podem mudar conforme as condições encontradas no local. Qualquer mudança é combinada com você antes de começar o serviço.",
   brand: { first: "ROCCA", second: "REPAROS" },
   owner: "Fernando",
   area: "Piraquara, Pinhais, Curitiba, São José dos Pinhais e Colombo",
@@ -95,10 +108,10 @@ const br: SiteText = {
     title: "Eletricista, reparos e manutenção",
     highlight: "com hora marcada",
     subtitle:
-      "Elétrica, painéis solares, ar-condicionado, pintura, jardinagem, lavagem e pequenas obras. Preço combinado antes e garantia de 90 dias na mão de obra.",
+      "Elétrica, painéis solares, ar-condicionado, pintura, jardinagem, lavagem e pequenas obras. Valores estimados, sempre combinados antes, e garantia de 90 dias na mão de obra.",
     ctaBook: "Agendar horário",
     ctaChat: "Descrever meu problema",
-    badges: ["Formação em elétrica e padrão Copel", "Preço combinado antes", "Garantia de 90 dias", "Atendimento com hora marcada"],
+    badges: ["Formação em elétrica e padrão Copel", "Valores estimados, combinados antes", "Garantia de 90 dias", "Atendimento com hora marcada"],
     photoCaption: "Segurança em primeiro lugar",
   },
   nav: { services: "Serviços", assistant: "Assistente", book: "Agendar" },
@@ -112,7 +125,7 @@ const br: SiteText = {
     title: "Alguns serviços que eu fiz",
     intro: "Elétrica, painéis solares e iluminação, do jeito que ficou na casa do cliente.",
     aboutTitle: "Quem vai na sua casa",
-    about: "Sou o Fernando, da Rocca, com formação em elétrica residencial, predial e comercial e em padrão Copel. Quem agenda pelo site fala comigo e é atendido por mim, com hora marcada e preço combinado antes.",
+    about: "Sou o Fernando, da Rocca, com formação em elétrica residencial, predial e comercial e em padrão Copel. Quem agenda pelo site fala comigo e é atendido por mim, com hora marcada e qualquer mudança de valor combinada antes.",
     items: [
       { file: "paineis-solares-1", caption: "Painéis solares no telhado" },
       { file: "inversor-solar", caption: "Inversor solar com proteção e eletrodutos" },
@@ -148,6 +161,7 @@ const br: SiteText = {
       ["Diária (8 horas)", "R$ 450"],
     ],
     notes: [
+      "Os valores são estimativas e podem mudar conforme as condições encontradas no local. Qualquer mudança é combinada com você antes de começar o serviço.",
       "Hora técnica: R$ 90, mínimo de 1 hora.",
       "Deslocamento grátis em Piraquara e Pinhais. R$ 20 a 30 para Curitiba, São José dos Pinhais e Colombo.",
       "Urgência no mesmo dia, fim de semana ou à noite: +50%, só pelo WhatsApp.",
@@ -172,6 +186,7 @@ const br: SiteText = {
     send: "Enviar",
     disclaimer: "Orientação preliminar. Com cheiro de queimado, fumaça ou faísca, desligue o disjuntor geral se for seguro e ligue 193.",
     useInBooking: "Usar no agendamento",
+    bookService: (service) => `Agendar: ${service}`,
     preparing: "Preparando o resumo...",
     unavailable: "O assistente está fora do ar agora. Você pode agendar direto abaixo ou chamar no WhatsApp.",
     error: "Não consegui responder agora. Tente de novo em instantes.",
@@ -197,7 +212,7 @@ const br: SiteText = {
     detailsPlaceholder: "Ex.: trocar 3 tomadas e instalar uma luminária na sala",
     feeTitle: "Pagamento só presencial, no local do atendimento. O site não cobra nada.",
     feeText:
-      "Preço combinado antes do serviço. Material à parte. Deslocamento grátis em Piraquara e Pinhais, R$ 20 a 30 para Curitiba, São José dos Pinhais e Colombo.",
+      "Os valores do site são estimativas e podem mudar conforme as condições encontradas no local. Qualquer mudança é combinada com você antes de começar o serviço. Material à parte. Deslocamento grátis em Piraquara e Pinhais, R$ 20 a 30 para Curitiba, São José dos Pinhais e Colombo.",
     accept: "Li e concordo com as condições acima.",
     submit: "Pedir este horário",
     sending: "Enviando...",
@@ -294,6 +309,7 @@ const es: SiteText = {
     send: "Enviar",
     disclaimer: "Orientación preliminar. Ante humo, chispas o peligro, corta el general si es seguro y llama al 112.",
     useInBooking: "Usar en mi visita",
+    bookService: (service) => `Pedir: ${service}`,
     preparing: "Preparando el resumen...",
     unavailable: "El asistente no está disponible ahora. Puedes pedir tu visita abajo o escribir por WhatsApp.",
     error: "No he podido responder. Inténtalo de nuevo en un momento.",
